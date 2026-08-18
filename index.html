@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LGU Dingalan E-Services</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lgu: { green: '#166534', dark: '#14532d', gold: '#d4a72c', cream: '#fffdf5' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior:smooth; }
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    .modal { display:none; }
+    .modal.active { display:flex; }
+    .toast { transform:translateY(120px); opacity:0; transition:.3s; }
+    .toast.show { transform:translateY(0); opacity:1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+<!-- NAVBAR -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="h-20 flex items-center justify-between">
+      <button onclick="showPage('home')" class="flex items-center gap-3 text-left">
+        <div class="w-12 h-12 rounded-full bg-green-800 text-white flex items-center justify-center font-black text-lg">LGU</div>
+        <div>
+          <div class="font-black text-green-900 leading-tight">DINGALAN</div>
+          <div class="text-xs text-slate-500">E-SERVICES PORTAL</div>
+        </div>
+      </button>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold">
+        <button onclick="showPage('home')" class="hover:text-green-700">Home</button>
+        <button onclick="showPage('services')" class="hover:text-green-700">E-Services</button>
+        <button onclick="showPage('payments')" class="hover:text-green-700">Payments</button>
+        <button onclick="showPage('announcements')" class="hover:text-green-700">Announcements</button>
+        <button onclick="showPage('about')" class="hover:text-green-700">About Dingalan</button>
+        <button onclick="showPage('contact')" class="hover:text-green-700">Contact</button>
+        <button onclick="openLogin()" class="text-green-800">Citizen Login</button>
+        <button onclick="openRegister()" class="bg-green-800 text-white px-5 py-2.5 rounded-lg hover:bg-green-900">Register</button>
+      </nav>
+      <button onclick="toggleMobile()" class="lg:hidden p-2 text-green-900 text-2xl">☰</button>
+    </div>
+    <div id="mobileNav" class="hidden lg:hidden pb-5 space-y-2">
+      <button onclick="showPage('home');toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">Home</button>
+      <button onclick="showPage('services');toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">E-Services</button>
+      <button onclick="showPage('payments');toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">Payments</button>
+      <button onclick="showPage('announcements');toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">Announcements</button>
+      <button onclick="showPage('about');toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">About Dingalan</button>
+      <button onclick="openLogin();toggleMobile()" class="block w-full text-left p-3 rounded hover:bg-green-50">Citizen Login</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7">
+    <div class="flex justify-between mb-5">
+      <div><h2 class="text-2xl font-black text-green-900">Citizen Login</h2><p class="text-sm text-slate-500">Access your Dingalan E-Services account.</p></div>
+      <button onclick="closeModal('loginModal')" class="text-2xl">×</button>
+    </div>
+    <form onsubmit="login(event)" class="space-y-4">
+      <input id="loginEmail" type="email" required placeholder="Email Address" class="w-full border rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-green-600">
+      <input id="loginPassword" type="password" required placeholder="Password" class="w-full border rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-green-600">
+      <button class="w-full bg-green-800 text-white py-3 rounded-lg font-bold hover:bg-green-900">Login</button>
+    </form>
+    <p class="text-center text-sm mt-5">No account? <button onclick="closeModal('loginModal');openRegister()" class="text-green-700 font-bold">Register here</button></p>
+    <p class="text-xs text-slate-400 mt-4 text-center">Demo admin: admin@dingalan.gov.ph / admin123</p>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div id="registerModal" class="modal fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-7 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between mb-5">
+      <div><h2 class="text-2xl font-black text-green-900">Create Citizen Account</h2><p class="text-sm text-slate-500">Register for online municipal services.</p></div>
+      <button onclick="closeModal('registerModal')" class="text-2xl">×</button>
+    </div>
+    <form onsubmit="register(event)" class="grid sm:grid-cols-2 gap-4">
+      <input id="regName" required placeholder="Full Name" class="border rounded-lg px-4 py-3">
+      <input id="regBirth" required type="date" class="border rounded-lg px-4 py-3">
+      <input id="regAddress" required placeholder="Complete Address" class="border rounded-lg px-4 py-3">
+      <select id="regBarangay" required class="border rounded-lg px-4 py-3"></select>
+      <input id="regMobile" required placeholder="Mobile Number" class="border rounded-lg px-4 py-3">
+      <input id="regEmail" required type="email" placeholder="Email Address" class="border rounded-lg px-4 py-3">
+      <input id="regPass" required minlength="6" type="password" placeholder="Password (6+ characters)" class="border rounded-lg px-4 py-3">
+      <input id="regPass2" required minlength="6" type="password" placeholder="Confirm Password" class="border rounded-lg px-4 py-3">
+      <button class="sm:col-span-2 bg-green-800 text-white py-3 rounded-lg font-bold">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- SERVICE MODAL -->
+<div id="serviceModal" class="modal fixed inset-0 z-50 bg-black/50 items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-7 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between mb-5">
+      <div><h2 id="serviceTitle" class="text-2xl font-black text-green-900"></h2><p id="serviceDesc" class="text-sm text-slate-500"></p></div>
+      <button onclick="closeModal('serviceModal')" class="text-2xl">×</button>
+    </div>
+    <form onsubmit="submitApplication(event)" class="space-y-4">
+      <input type="hidden" id="serviceName">
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input id="applicantName" required placeholder="Full Name" class="border rounded-lg px-4 py-3">
+        <select id="appBarangay" required class="border rounded-lg px-4 py-3"></select>
+        <input id="appMobile" required placeholder="Mobile Number" class="border rounded-lg px-4 py-3">
+        <input id="appEmail" required type="email" placeholder="Email Address" class="border rounded-lg px-4 py-3">
+      </div>
+      <textarea id="appDetails" required rows="4" placeholder="Application details / purpose" class="w-full border rounded-lg px-4 py-3"></textarea>
+      <div class="border-2 border-dashed rounded-xl p-5 text-center text-sm text-slate-500">
+        <div class="text-2xl mb-2">📎</div>
+        Upload requirements (prototype)
+        <input type="file" multiple class="block mx-auto mt-3 text-sm">
+      </div>
+      <button class="w-full bg-green-800 text-white py-3 rounded-lg font-bold">Submit Application</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast fixed bottom-5 right-5 z-[60] bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm"></div>
+
+<script>
+const barangays = ["A.B. Macabebe","Butas na Bato","Caragsacan","Dikapanikian","Ibona","Ictin","Lamao-Camachile","Paltic","Umiray","Barangay 1","Barangay 2"];
+const services = [
+  {name:"Business Permit",icon:"🏪",desc:"Apply for a new permit or renew your business permit.",fee:500, details:["New Business Permit","Business Permit Renewal","Upload requirements","Online assessment","Application tracking"]},
+  {name:"Real Property Tax",icon:"🏠",desc:"Check your property tax balance and payment history.",fee:0,details:["Search taxpayer/property record","View tax declaration","Check outstanding balance","Payment history"]},
+  {name:"Barangay Clearance",icon:"📄",desc:"Request your barangay clearance online.",fee:100,details:["Online application","Select barangay","Upload requirements","Online payment","Download approved clearance"]},
+  {name:"Community Tax Certificate / Cedula",icon:"🪪",desc:"Apply for your Community Tax Certificate online.",fee:50,details:["Online application","Assessment","Payment","Download certificate"]},
+  {name:"Mayor's Permit",icon:"🏛️",desc:"Apply for municipal permits and track your request.",fee:300,details:["Application form","Requirements","Assessment","Payment","Tracking"]},
+  {name:"Certificates & Requests",icon:"📑",desc:"Request municipal documents and certificates.",fee:100,details:["Request documents","Track request","Payment","Download available documents"]}
+];
+
+function seed(){
+  if(!localStorage.users) localStorage.users=JSON.stringify([{name:"Demo Administrator",email:"admin@dingalan.gov.ph",password:"admin123",role:"admin"}]);
+  if(!localStorage.apps) localStorage.apps="[]";
+  if(!localStorage.payments) localStorage.payments="[]";
+}
+seed();
+
+function options(){
+  return barangays.map(b=>`<option>${b}</option>`).join("");
+}
+function showPage(page){
+  const app=document.getElementById("app");
+  if(page==="home") app.innerHTML=home();
+  if(page==="services") app.innerHTML=servicesPage();
+  if(page==="payments") app.innerHTML=paymentsPage();
+  if(page==="announcements") app.innerHTML=announcementsPage();
+  if(page==="about") app.innerHTML=aboutPage();
+  if(page==="contact") app.innerHTML=contactPage();
+  if(page==="dashboard") app.innerHTML=dashboardPage();
+  if(page==="admin") app.innerHTML=adminPage();
+  if(page==="track") app.innerHTML=trackPage();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function home(){
+return `<section class="bg-gradient-to-br from-green-950 via-green-800 to-green-700 text-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <span class="inline-flex bg-white/10 border border-white/20 px-4 py-2 rounded-full text-sm mb-6">🏛️ Municipality of Dingalan, Aurora</span>
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">LGU Dingalan<br><span class="text-yellow-300">Online Services</span></h1>
+      <p class="mt-6 text-lg text-green-50 max-w-xl">Access government services, applications, permits, clearances, and payments online—anytime, anywhere.</p>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <button onclick="showPage('services')" class="bg-yellow-400 text-green-950 font-black px-6 py-3 rounded-lg">Apply for a Service →</button>
+        <button onclick="showPage('payments')" class="border border-white/50 px-6 py-3 rounded-lg font-bold hover:bg-white/10">Make a Payment</button>
+      </div>
+    </div>
+    <div class="bg-white/10 border border-white/20 rounded-3xl p-8 backdrop-blur">
+      <div class="text-yellow-300 font-bold text-sm">ONE PORTAL</div>
+      <h2 class="text-3xl font-black mt-2">All Dingalan Government Services.</h2>
+      <div class="grid grid-cols-2 gap-3 mt-7">${["Business Permit","Real Property Tax","Barangay Clearance","Cedula"].map(x=>`<div class="bg-white/10 rounded-xl p-4"><div class="text-2xl">✓</div><div class="font-semibold mt-2">${x}</div></div>`).join("")}</div>
+    </div>
+  </div>
+</section>
+<section class="py-16 bg-white"><div class="max-w-7xl mx-auto px-4"><div class="text-center mb-10"><span class="text-green-700 font-bold">E-SERVICES</span><h2 class="text-3xl font-black text-slate-900 mt-2">Government services at your fingertips</h2></div><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">${services.map(serviceCard).join("")}</div></div></section>
+<section class="py-16 bg-green-50"><div class="max-w-5xl mx-auto px-4 text-center"><h2 class="text-3xl font-black text-green-950">Track Your Application</h2><p class="text-slate-600 mt-2">Check the status of your LGU transaction using your reference number.</p><button onclick="showPage('track')" class="mt-6 bg-green-800 text-white px-6 py-3 rounded-lg font-bold">Track Application</button></div></section>`;
+}
+function serviceCard(s){return `<div class="bg-white border rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition"><div class="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-2xl">${s.icon}</div><h3 class="text-xl font-black mt-5">${s.name}</h3><p class="text-slate-500 text-sm mt-2 min-h-10">${s.desc}</p><button onclick='openService(${JSON.stringify(s.name)})' class="mt-5 text-green-700 font-bold">Apply / View →</button></div>`}
+function servicesPage(){return `<section class="py-14"><div class="max-w-7xl mx-auto px-4"><span class="text-green-700 font-bold">LGU DINGALAN</span><h1 class="text-4xl font-black mt-2">E-Services</h1><p class="text-slate-500 mt-2">Choose a service to start your online application.</p><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">${services.map(serviceCard).join("")}</div></div></section>`}
+function paymentsPage(){return `<section class="py-14"><div class="max-w-5xl mx-auto px-4"><h1 class="text-4xl font-black">Online Payments</h1><p class="text-slate-500 mt-2">Prototype payment center for LGU Dingalan services.</p><div class="bg-white border rounded-2xl p-6 mt-8 shadow-sm"><form onsubmit="makePayment(event)" class="grid md:grid-cols-2 gap-4"><input id="payRef" required placeholder="Application / Reference Number" class="border rounded-lg px-4 py-3"><input id="payName" required placeholder="Taxpayer / Applicant Name" class="border rounded-lg px-4 py-3"><select id="payType" class="border rounded-lg px-4 py-3">${services.map(s=>`<option>${s.name}</option>`).join("")}</select><input id="payAmount" required type="number" min="1" placeholder="Amount Due (PHP)" class="border rounded-lg px-4 py-3"><select id="payMethod" class="border rounded-lg px-4 py-3"><option>GCash (Demo)</option><option>Maya (Demo)</option><option>Online Banking (Demo)</option><option>Debit/Credit Card (Demo)</option></select><input placeholder="Penalty, if applicable" class="border rounded-lg px-4 py-3"><button class="md:col-span-2 bg-green-800 text-white py-3 rounded-lg font-bold">Proceed to Mock Payment</button></form></div><div class="mt-8 bg-yellow-50 border border-yellow-200 rounded-xl p-5 text-sm text-yellow-900">⚠️ Demo only: no real money is transferred and no real payment gateway is connected.</div></div></section>`}
+function announcementsPage(){return `<section class="py-14"><div class="max-w-7xl mx-auto px-4"><h1 class="text-4xl font-black">Announcements</h1><p class="text-slate-500 mt-2">Latest public advisories and municipal updates.</p><div class="grid md:grid-cols-3 gap-5 mt-8">${["Business Permit Renewal","Tax Payment Advisory","LGU Public Announcement"].map((x,i)=>`<article class="bg-white border rounded-2xl p-6"><span class="text-xs font-bold text-green-700">LGU ANNOUNCEMENT</span><h2 class="font-black text-xl mt-3">${x}</h2><p class="text-sm text-slate-500 mt-2">Please check this portal and official LGU channels for the latest details and schedules.</p><div class="text-xs text-slate-400 mt-5">August ${18-i}, 2026</div></article>`).join("")}</div></div></section>`}
+function aboutPage(){return `<section class="py-16"><div class="max-w-5xl mx-auto px-4"><div class="bg-green-900 text-white rounded-3xl p-10"><span class="text-yellow-300 font-bold">ABOUT THE PORTAL</span><h1 class="text-4xl font-black mt-3">LGU Dingalan E-Services</h1><p class="mt-5 text-green-50 text-lg leading-8">A digital prototype designed to make municipal services more accessible to every Dingaleno. The portal brings applications, payments, tracking, and citizen records into one convenient online experience.</p></div></div></section>`}
+function contactPage(){return `<section class="py-16"><div class="max-w-4xl mx-auto px-4"><h1 class="text-4xl font-black">Contact LGU Dingalan</h1><div class="grid md:grid-cols-2 gap-5 mt-8"><div class="bg-white border rounded-2xl p-7"><h2 class="font-black text-xl">Municipal Government</h2><p class="text-slate-500 mt-3">Municipality of Dingalan, Aurora, Philippines</p><p class="text-slate-500 mt-2">Use the official LGU communication channels for verified contact information.</p></div><div class="bg-white border rounded-2xl p-7"><h2 class="font-black text-xl">Need assistance?</h2><p class="text-slate-500 mt-3">For account, application, or payment concerns, contact the appropriate municipal office.</p></div></div></div></section>`}
+function trackPage(){return `<section class="py-16"><div class="max-w-3xl mx-auto px-4"><h1 class="text-4xl font-black">Application Tracking</h1><p class="text-slate-500 mt-2">Enter your reference number.</p><form onsubmit="track(event)" class="flex gap-2 mt-8"><input id="trackRef" required placeholder="e.g. DNG-2026-123456" class="flex-1 border rounded-lg px-4 py-3"><button class="bg-green-800 text-white px-6 rounded-lg font-bold">Track</button></form><div id="trackResult" class="mt-6"></div></div></section>`}
+function dashboardPage(){let u=JSON.parse(localStorage.currentUser||"null"); if(!u)return loginPrompt(); let apps=JSON.parse(localStorage.apps||"[]").filter(a=>a.email===u.email);let pays=JSON.parse(localStorage.payments||"[]").filter(p=>p.email===u.email);return `<section class="py-10"><div class="max-w-7xl mx-auto px-4"><div class="flex flex-wrap justify-between gap-4"><div><span class="text-green-700 font-bold">CITIZEN PORTAL</span><h1 class="text-4xl font-black mt-1">Welcome, ${u.name.split(" ")[0]}!</h1></div><button onclick="logout()" class="border px-4 py-2 rounded-lg font-bold">Logout</button></div><div class="grid sm:grid-cols-3 gap-4 mt-8">${stat("Applications",apps.length,"📋")} ${stat("Approved",apps.filter(a=>a.status==="Approved").length,"✓")} ${stat("Payments",pays.length,"₱")}</div><div class="bg-white border rounded-2xl mt-8 overflow-hidden"><div class="p-5 border-b"><h2 class="font-black text-xl">My Applications</h2></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50"><tr><th class="p-4 text-left">Reference</th><th class="p-4 text-left">Service</th><th class="p-4 text-left">Barangay</th><th class="p-4 text-left">Status</th></tr></thead><tbody>${apps.length?apps.map(a=>`<tr class="border-t"><td class="p-4 font-bold">${a.ref}</td><td class="p-4">${a.service}</td><td class="p-4">${a.barangay}</td><td class="p-4"><span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full">${a.status}</span></td></tr>`).join(""):`<tr><td colspan="4" class="p-8 text-center text-slate-400">No applications yet.</td></tr>`}</tbody></table></div></div></div></section>`}
+function stat(label,num,icon){return `<div class="bg-white border rounded-2xl p-6"><div class="text-2xl">${icon}</div><div class="text-3xl font-black mt-2">${num}</div><div class="text-sm text-slate-500">${label}</div></div>`}
+function adminPage(){let apps=JSON.parse(localStorage.apps||"[]"),pays=JSON.parse(localStorage.payments||"[]"),users=JSON.parse(localStorage.users||"[]");return `<section class="py-10"><div class="max-w-7xl mx-auto px-4"><div class="flex justify-between"><div><span class="text-green-700 font-bold">ADMINISTRATOR</span><h1 class="text-4xl font-black">LGU Dashboard</h1></div><button onclick="logout()" class="border px-4 py-2 rounded-lg">Logout</button></div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">${stat("Citizens",users.filter(u=>u.role!=="admin").length,"👥")}${stat("Applications",apps.length,"📋")}${stat("Pending",apps.filter(a=>a.status==="Pending").length,"⏳")}${stat("Payments",pays.length,"₱")}</div><div class="bg-white border rounded-2xl mt-8 overflow-hidden"><div class="p-5 border-b flex justify-between"><h2 class="font-black text-xl">Application Management</h2><button onclick="seedDemoApp()" class="text-green-700 font-bold">+ Demo Record</button></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50"><tr><th class="p-4 text-left">Reference</th><th class="p-4 text-left">Applicant</th><th class="p-4 text-left">Service</th><th class="p-4 text-left">Status</th><th class="p-4">Action</th></tr></thead><tbody>${apps.length?apps.map((a,i)=>`<tr class="border-t"><td class="p-4 font-bold">${a.ref}</td><td class="p-4">${a.name}</td><td class="p-4">${a.service}</td><td class="p-4">${a.status}</td><td class="p-4"><select onchange="updateStatus(${i},this.value)" class="border rounded px-2 py-1"><option>Pending</option><option>Processing</option><option>Approved</option><option>Rejected</option><option>Released</option></select></td></tr>`).join(""):`<tr><td colspan="5" class="p-8 text-center text-slate-400">No applications.</td></tr>`}</tbody></table></div></div></div></section>`}
+function loginPrompt(){return `<section class="py-20 text-center"><h1 class="text-3xl font-black">Citizen Login Required</h1><button onclick="openLogin()" class="mt-5 bg-green-800 text-white px-6 py-3 rounded-lg font-bold">Login</button></section>`}
+
+function openLogin(){document.getElementById("loginModal").classList.add("active")}
+function openRegister(){document.getElementById("regBarangay").innerHTML=options();document.getElementById("registerModal").classList.add("active")}
+function closeModal(id){document.getElementById(id).classList.remove("active")}
+function toggleMobile(){document.getElementById("mobileNav").classList.toggle("hidden")}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000)}
+
+function register(e){e.preventDefault();let p=document.getElementById("regPass").value;if(p!==document.getElementById("regPass2").value)return toast("Passwords do not match.");let users=JSON.parse(localStorage.users);let email=document.getElementById("regEmail").value.toLowerCase();if(users.some(u=>u.email===email))return toast("Email is already registered.");users.push({name:regName.value,birth:regBirth.value,address:regAddress.value,barangay:regBarangay.value,mobile:regMobile.value,email,password:p,role:"citizen"});localStorage.users=JSON.stringify(users);closeModal("registerModal");toast("Account created successfully.");openLogin();}
+function login(e){e.preventDefault();let email=loginEmail.value.toLowerCase(),pass=loginPassword.value;let u=JSON.parse(localStorage.users).find(x=>x.email===email&&x.password===pass);if(!u)return toast("Invalid email or password.");localStorage.currentUser=JSON.stringify(u);closeModal("loginModal");showPage(u.role==="admin"?"admin":"dashboard");toast("Welcome back!");}
+function logout(){localStorage.removeItem("currentUser");showPage("home");toast("You have been logged out.");}
+function openService(name){let s=services.find(x=>x.name===name);serviceTitle.textContent=s.name;serviceDesc.textContent=s.desc;serviceName.value=s.name;appBarangay.innerHTML=options();let u=JSON.parse(localStorage.currentUser||"null");if(u){applicantName.value=u.name||"";appMobile.value=u.mobile||"";appEmail.value=u.email||"";appBarangay.value=u.barangay||""}document.getElementById("serviceModal").classList.add("active");}
+function submitApplication(e){e.preventDefault();let ref="DNG-"+new Date().getFullYear()+"-"+Math.floor(100000+Math.random()*900000);let a={ref,name:applicantName.value,email:appEmail.value,mobile:appMobile.value,barangay:appBarangay.value,service:serviceName.value,details:appDetails.value,status:"Pending",date:new Date().toLocaleString()};let apps=JSON.parse(localStorage.apps);apps.push(a);localStorage.apps=JSON.stringify(apps);closeModal("serviceModal");toast("Application submitted: "+ref);showPage("track");setTimeout(()=>{trackRef.value=ref;track({preventDefault:()=>{}})},100);}
+function track(e){e.preventDefault();let ref=trackRef.value.trim(),a=JSON.parse(localStorage.apps||"[]").find(x=>x.ref===ref);trackResult.innerHTML=a?`<div class="bg-white border rounded-2xl p-6"><div class="flex justify-between gap-4"><div><div class="text-xs text-slate-500">REFERENCE NUMBER</div><div class="text-2xl font-black">${a.ref}</div></div><span class="bg-yellow-100 text-yellow-800 h-fit px-3 py-1 rounded-full">${a.status}</span></div><div class="grid sm:grid-cols-4 gap-3 mt-8">${["Submitted","Under Review","Assessment","Payment","Processing","Approved","Released"].map((x,i)=>`<div class="text-center"><div class="w-9 h-9 mx-auto rounded-full ${i<=0?"bg-green-800 text-white":"bg-slate-200"} flex items-center justify-center">${i+1}</div><div class="text-xs mt-2">${x}</div></div>`).join("")}</div></div>`:`<div class="bg-red-50 text-red-700 p-5 rounded-xl">Reference number not found.</div>`}
+function makePayment(e){e.preventDefault();let ref=payRef.value.trim(),amount=Number(payAmount.value),p={ref,name:payName.value,type:payType.value,amount,method:payMethod.value,status:"Paid",date:new Date().toLocaleString(),email:(JSON.parse(localStorage.currentUser||"{}").email||"")};let pays=JSON.parse(localStorage.payments||"[]");p.transaction="TXN-"+Date.now();pays.push(p);localStorage.payments=JSON.stringify(pays);toast("Mock payment successful: "+p.transaction);alert("PAYMENT SUCCESSFUL\\n\\nTransaction: "+p.transaction+"\\nReference: "+ref+"\\nAmount: ₱"+amount.toLocaleString());}
+function updateStatus(i,status){let a=JSON.parse(localStorage.apps);a[i].status=status;localStorage.apps=JSON.stringify(a);toast("Application status updated.");}
+function seedDemoApp(){let apps=JSON.parse(localStorage.apps);apps.push({ref:"DNG-2026-100001",name:"Demo Citizen",email:"demo@example.com",barangay:"Paltic",service:"Business Permit",status:"Pending",date:new Date().toLocaleString()});localStorage.apps=JSON.stringify(apps);showPage("admin");}
+showPage("home");
+</script>
+</body>
+</html>
